@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+pydantic[email]
+httpx
+beautifulsoup4
+google-generativeai
+weasyprint
+jinja2
+python-dotenv
+google-api-python-client
+google-auth
+requests
+python-multipart

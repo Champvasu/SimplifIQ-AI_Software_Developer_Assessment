@@ -1,0 +1,58 @@
+================================================================================
+SimplifIQ Assessment — Reflection
+Submitted by: Tanishq Farkya
+Date: May 18, 2026
+================================================================================
+
+OVERVIEW
+I built a completely automated lead capture and business intelligence system that takes inbound lead form submissions and outputs a tailored audit report. This project was my first time constructing an end-to-end pipeline where different services had to coordinate in the background without making the user wait. It was both exciting and challenging to stitch together web scraping, search APIs, large language models, PDF compilation, SMTP email delivery, and Google API integrations into a single working flow. Seeing the email land in my inbox with a professionally styled PDF attachment after clicking submit on the frontend was incredibly satisfying.
+
+WHAT I BUILT
+The application starts with a clean lead intake page where users enter their contact and company information. Once the form is submitted, a FastAPI endpoint validates the fields using Pydantic and immediately returns a success status to the client, kicking off a series of steps in a background thread. First, the backend concurrently scrapes the target company homepage and triggers search queries to SerpAPI to gather context about the firm. It feeds this parsed metadata into Google Gemini 2.5 Flash to generate a detailed, structured business assessment following a strict schema. This dynamic analysis is then compiled into a print-friendly HTML document using Jinja2 and compiled to a PDF. Finally, the system sends this PDF as an email attachment via Gmail SMTP, appends the lead profile to a Google Sheet, and uploads the PDF document to a shared Google Drive folder for safe archiving.
+
+TECHNICAL DECISIONS AND WHY I MADE THEM
+
+1. Why Gemini 2.5 Flash over other AI options
+I chose Gemini 2.5 Flash because it represents Google's modern reasoning-capable model class, featuring native chain-of-thought processing for highly custom business logic. Furthermore, it is fully registered and online on my platform's regional endpoint (preventing legacy 404 connection errors). Its fast inference times, deep logical correlation, and generous free tier make it the perfect backbone for our report generator.
+
+2. Why FastAPI with BackgroundTasks over heavier solutions
+I decided to use FastAPI and its built-in BackgroundTasks tool because the lead form needs to give the user immediate feedback. If I made the user wait while the server scraped websites and ran AI calls, the page would feel completely broken. While a dedicated worker system like Celery and Redis is better for massive scales, it would add unnecessary installation and maintenance overhead for a single prototype. FastAPI handles this asynchronously out of the box with zero extra dependencies.
+
+3. Why WeasyPrint over ReportLab or other PDF tools
+I chose WeasyPrint because drawing shapes and writing text using coordinate grids in ReportLab is incredibly slow and frustrating to design with. By using WeasyPrint, I could design a highly professional grid template using standard HTML and CSS, and then use Jinja2 to dynamically fill it with content. This allowed me to easily embed beautiful web fonts, clean borders, and colorful badges to make the report look polished.
+
+4. Why no database was used
+I intentionally decided not to use a database because this pipeline is completely stateless. Each lead submission is handled as an independent task that generates a standalone report and is then stored in secondary services. Since Google Sheets acts as our live, shareable CRM database for tracking leads, adding a local SQLite or PostgreSQL database would add deployment complexity with no real benefit.
+
+5. Why Gmail SMTP over SendGrid or other email services
+I selected Gmail SMTP because it has zero signup friction and lets me use my existing email address immediately. Setting up corporate accounts on SendGrid or Mailgun requires domain name configuration and complex DNS verification, which is too much overhead for a prototype. Gmail App Passwords allowed me to establish a secure, TLS-encrypted connection in six lines of code.
+
+CHALLENGES I FACED
+
+1. WeasyPrint rendering differences vs browser rendering
+I quickly realized that WeasyPrint does not render CSS the same way a browser does. When I first compiled the HTML template, many flex layouts and box shadows were ignored or skewed the pages. I had to avoid using CSS variables entirely, switch to absolute hex color codes, and use simple table structures to align the text columns so the report formatted correctly in the final PDF.
+
+2. Gemini Output Truncation & Inconsistent JSON Formatting
+Even when I configured the Gemini API to output structured JSON, two critical issues arose: the model's output would get truncated mid-generation due to standard 2048 token limits (rendering the JSON invalid), and it frequently generated illegal trailing commas or unescaped newlines inside strings. I solved this by boosting the model's generation headroom to 8,192 tokens, passing strict=False into the JSON loads call to seamlessly tolerate raw newlines, and writing a robust regular expression to sweep out trailing commas prior to parsing.
+
+3. Website scraping being blocked or returning empty
+When testing the scraper on popular domains, the HTTP client frequently received empty pages or 403 blocks because of Cloudflare and client-side JavaScript rendering on modern Single Page Applications. Since standard scrapers cannot execute JavaScript, I had to build a graceful fallback. I designed the enrichment pipeline to continue even if the homepage scrape returned nothing, relying on our SerpAPI search engine queries to bridge the information gaps.
+
+4. Gmail SMTP authentication
+Setting up the email sender was initially confusing because standard Gmail logins are blocked for security. I had to learn that regular account passwords will not work for SMTP connections anymore. I had to enable two-factor authentication on my Google account and generate a dedicated 16-character App Password to authorize the application.
+
+5. Making the PDF look professional
+Because WeasyPrint has very limited CSS support compared to modern web browsers, it was difficult to make the report look clean. I had to test the output layout repeatedly, adjusting font sizes and padding until the headings and badges looked centered. I eventually simplified the design to use print-safe tables and page-break rules to prevent text from being cut in half across pages.
+
+WHAT I WOULD IMPROVE WITH MORE TIME
+If I had more time to work on this platform, I would make several key upgrades to prepare it for a production release. I would replace the built-in background tasks with a dedicated task queue like Celery and Redis to handle higher concurrency without slowing down the server CPU. I would add a webhook or websocket system so the frontend could display the real-time progress of each stage to the user instead of just a static success modal. To save API costs, I would introduce a vector database to cache past company enrichments and avoid scraping the same website multiple times. I would also add more social scraping sources, set up strict rate limiting to prevent form spam, and write a complete suite of unit tests with mocked API calls to verify each stage of the pipeline automatically.
+
+WHAT I LEARNED
+Building this project taught me how to construct resilient asynchronous workflows. I learned that in background pipelines, you must write bulletproof error handling at every stage so that a minor failure in an external sync does not crash the entire process. Designing prompt structures for reliable JSON outputs also changed my approach to working with language models. It made me appreciate how much thought goes into building software that is stable under real-world conditions where external services are slow or unreliable. I was most surprised by how quickly a clean HTML layout can be compiled into a professional document once WeasyPrint is configured correctly.
+
+CLOSING
+Thank you to the SimplifIQ team for this incredible assignment opportunity. Building this system was highly engaging because it allowed me to work directly at the intersection of AI, workflow automation, and concrete business problems. I would be thrilled to discuss these technical choices and my implementation decisions in more detail during an interview.
+
+================================================================================
+End of reflection
+================================================================================

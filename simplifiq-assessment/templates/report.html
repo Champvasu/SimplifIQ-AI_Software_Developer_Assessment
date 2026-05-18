@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>SimplifIQ Personalized Audit Report – {{ lead.company_name }}</title>
+  <style>
+    /* Import Google Fonts */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap');
+
+    /* CSS Reset */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Page Definition for A4 */
+    @page {
+      size: A4;
+      margin: 15mm 20mm;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      color: #2D2D2D;
+      background-color: #F8F8FF;
+      line-height: 1.6;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Typography */
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: #2D2D2D;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      color: #2D2D2D;
+      font-weight: 700;
+      margin-top: 30px;
+      margin-bottom: 15px;
+      padding-left: 10px;
+      border-left: 4px solid #6C63FF;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2D2D2D;
+      margin-bottom: 6px;
+    }
+
+    p {
+      margin-bottom: 8px;
+    }
+
+    strong {
+      font-weight: 700;
+      color: #2D2D2D;
+    }
+
+    /* Container classes */
+    .container {
+      width: 100%;
+      max-width: 100%;
+    }
+
+    /* 1. HEADER */
+    .report-header {
+      background-color: #FFFFFF;
+      border-top: 8px solid #6C63FF;
+      border-radius: 8px;
+      padding: 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+
+    .report-subtitle {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #6C63FF;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+
+    .header-grid {
+      display: table;
+      width: 100%;
+      margin-top: 20px;
+      border-top: 1px solid #E6E6FA;
+      padding-top: 15px;
+    }
+
+    .header-col {
+      display: table-cell;
+      width: 50%;
+      vertical-align: top;
+    }
+
+    .header-col-right {
+      text-align: right;
+    }
+
+    .meta-item {
+      font-size: 10px;
+      color: #777777;
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-size: 11px;
+      color: #2D2D2D;
+      font-weight: 600;
+    }
+
+    /* 2. PERSONALIZED OPENING */
+    .personalized-opening {
+      background-color: #F0EFFF;
+      border-left: 4px solid #6C63FF;
+      border-radius: 4px;
+      padding: 20px;
+      margin-bottom: 20px;
+      page-break-inside: avoid;
+    }
+
+    .opening-content {
+      font-family: 'Playfair Display', serif;
+      font-size: 14px;
+      color: #2D2D2D;
+      line-height: 1.5;
+    }
+
+    /* 3. EXECUTIVE SUMMARY */
+    .executive-summary-card {
+      background-color: #FFFFFF;
+      border-radius: 8px;
+      padding: 22px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      page-break-inside: avoid;
+    }
+
+    .section-title-alt {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #6C63FF;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .summary-text {
+      font-size: 12px;
+      line-height: 1.6;
+      color: #2D2D2D;
+    }
+
+    /* 4. COMPANY SNAPSHOT */
+    .snapshot-grid {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+      margin-bottom: 25px;
+      page-break-inside: avoid;
+    }
+
+    .snapshot-card {
+      display: table-cell;
+      width: 33.333%;
+      background-color: #FFFFFF;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      vertical-align: top;
+      border: 1px solid #F0F0F8;
+    }
+
+    .snapshot-spacer {
+      display: table-cell;
+      width: 2%;
+    }
+
+    .snapshot-icon-title {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .snapshot-title {
+      font-weight: 700;
+      color: #6C63FF;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    .snapshot-content {
+      font-size: 10.5px;
+      color: #2D2D2D;
+    }
+
+    /* 5 & 6. CHALLENGES & OPPORTUNITIES */
+    .list-container {
+      margin-bottom: 25px;
+      page-break-inside: avoid;
+    }
+
+    .list-item {
+      display: table;
+      width: 100%;
+      background-color: #FFFFFF;
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+      border: 1px solid #F0F0F8;
+      page-break-inside: avoid;
+    }
+
+    .badge-cell {
+      display: table-cell;
+      width: 40px;
+      vertical-align: middle;
+      text-align: left;
+    }
+
+    .content-cell {
+      display: table-cell;
+      vertical-align: middle;
+    }
+
+    .number-badge {
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      line-height: 26px;
+      border-radius: 50%;
+      background-color: #F0EFFF;
+      color: #6C63FF;
+      font-weight: 700;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .number-badge.opportunity {
+      background-color: #E6F9F4;
+      color: #00C896;
+    }
+
+    .list-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #2D2D2D;
+      margin-bottom: 2px;
+    }
+
+    .list-desc {
+      font-size: 11px;
+      color: #555555;
+    }
+
+    /* 7. RECOMMENDATIONS */
+    .rec-grid {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+      margin-bottom: 25px;
+      page-break-inside: avoid;
+    }
+
+    .rec-row {
+      display: table-row;
+    }
+
+    .rec-cell {
+      display: table-cell;
+      width: 49%;
+      background-color: #FFFFFF;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      vertical-align: top;
+      border: 1px solid #F0F0F8;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .rec-spacer {
+      display: table-cell;
+      width: 2%;
+    }
+
+    .rec-header {
+      margin-bottom: 10px;
+    }
+
+    .priority-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      float: right;
+    }
+
+    .priority-high {
+      background-color: #FFE6EB;
+      color: #FF6584;
+    }
+
+    .priority-medium {
+      background-color: #FFF0E0;
+      color: #FFA500;
+    }
+
+    .priority-low {
+      background-color: #E6F9F4;
+      color: #00C896;
+    }
+
+    .rec-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #2D2D2D;
+      width: 75%;
+    }
+
+    .rec-desc {
+      font-size: 10.5px;
+      color: #555555;
+      clear: both;
+      padding-top: 8px;
+    }
+
+    /* 8. NEXT STEPS (Timeline) */
+    .timeline-container {
+      background-color: #FFFFFF;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      margin-bottom: 25px;
+      border: 1px solid #F0F0F8;
+      page-break-inside: avoid;
+    }
+
+    .timeline-table {
+      display: table;
+      width: 100%;
+    }
+
+    .timeline-row {
+      display: table-row;
+    }
+
+    .timeline-node-cell {
+      display: table-cell;
+      width: 25px;
+      text-align: center;
+      vertical-align: top;
+      position: relative;
+      padding-bottom: 15px;
+    }
+
+    .timeline-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #6C63FF;
+      margin-top: 4px;
+    }
+
+    .timeline-content-cell {
+      display: table-cell;
+      vertical-align: top;
+      padding-left: 10px;
+      padding-bottom: 15px;
+    }
+
+    .timeline-badge {
+      display: inline-block;
+      background-color: #F0EFFF;
+      color: #6C63FF;
+      font-weight: 700;
+      font-size: 9px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      float: right;
+    }
+
+    .timeline-text {
+      font-size: 11px;
+      font-weight: 600;
+      color: #2D2D2D;
+      width: 70%;
+    }
+
+    /* 9. KEY METRICS */
+    .metrics-grid {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+      margin-bottom: 25px;
+      page-break-inside: avoid;
+    }
+
+    .metric-card {
+      display: table-cell;
+      width: 33.333%;
+      background-color: #FFFFFF;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      vertical-align: top;
+      border: 1px solid #F0F0F8;
+      text-align: center;
+    }
+
+    .metric-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #6C63FF;
+      margin-bottom: 6px;
+    }
+
+    .metric-desc {
+      font-size: 10px;
+      color: #555555;
+    }
+
+    /* 10. FOOTER */
+    .report-footer {
+      background-color: #FFFFFF;
+      border-bottom: 8px solid #6C63FF;
+      border-radius: 8px;
+      padding: 20px 30px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      margin-top: 30px;
+      page-break-inside: avoid;
+    }
+
+    .footer-table {
+      display: table;
+      width: 100%;
+    }
+
+    .footer-cell {
+      display: table-cell;
+      width: 50%;
+      vertical-align: middle;
+      font-size: 9px;
+      color: #777777;
+    }
+
+    .footer-cell-right {
+      text-align: right;
+    }
+
+    .footer-brand {
+      font-weight: 700;
+      color: #6C63FF;
+      font-size: 10px;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- 1. HEADER -->
+    <div class="report-header">
+      <div class="report-subtitle">Personalized Business Audit Report</div>
+      <h1>{{ lead.company_name }}</h1>
+
+      <div class="header-grid">
+        <div class="header-col">
+          <div class="meta-item">PREPARED FOR:</div>
+          <div class="meta-value">{{ lead.full_name }}</div>
+          <div class="meta-item" style="margin-top: 6px;">ROLE:</div>
+          <div class="meta-value">{{ lead.role }}</div>
+        </div>
+        <div class="header-col header-col-right">
+          <div class="meta-item">INDUSTRY:</div>
+          <div class="meta-value">{{ lead.industry }}</div>
+          <div class="meta-item" style="margin-top: 6px;">DATE GENERATED:</div>
+          <div class="meta-value">{{ generated_date }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. PERSONALIZED OPENING -->
+    <div class="personalized-opening">
+      <div class="opening-content">
+        "{{ report.personalized_opening }}"
+      </div>
+    </div>
+
+    <!-- 3. EXECUTIVE SUMMARY -->
+    <div class="executive-summary-card">
+      <div class="section-title-alt">Executive Summary</div>
+      <div class="summary-text">
+        {{ report.executive_summary }}
+      </div>
+    </div>
+
+    <!-- 4. COMPANY SNAPSHOT -->
+    <div class="section-title-alt" style="margin-left: 2px; margin-bottom: 10px;">Company Snapshot</div>
+    <div class="snapshot-grid">
+      <!-- Card 1 -->
+      <div class="snapshot-card">
+        <div class="snapshot-icon-title">
+          <span class="snapshot-title">What They Do</span>
+        </div>
+        <div class="snapshot-content">{{ report.company_snapshot.what_they_do }}</div>
+      </div>
+
+      <div class="snapshot-spacer"></div>
+
+      <!-- Card 2 -->
+      <div class="snapshot-card">
+        <div class="snapshot-icon-title">
+          <span class="snapshot-title">Market Position</span>
+        </div>
+        <div class="snapshot-content">{{ report.company_snapshot.market_position }}</div>
+      </div>
+
+      <div class="snapshot-spacer"></div>
+
+      <!-- Card 3 -->
+      <div class="snapshot-card">
+        <div class="snapshot-icon-title">
+          <span class="snapshot-title">Target Audience</span>
+        </div>
+        <div class="snapshot-content">{{ report.company_snapshot.target_audience }}</div>
+      </div>
+    </div>
+
+    <!-- 5. INDUSTRY CHALLENGES -->
+    <h2>Industry Challenges & Roadblocks</h2>
+    <div class="list-container">
+      {% for item in report.industry_challenges %}
+      <div class="list-item">
+        <div class="badge-cell">
+          <span class="number-badge">{{ loop.index }}</span>
+        </div>
+        <div class="content-cell">
+          <div class="list-title">{{ item.challenge }}</div>
+          <div class="list-desc"><strong style="color: #FF6584;">Impact:</strong> {{ item.impact }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- 6. OPPORTUNITY ANALYSIS -->
+    <h2>Strategic Opportunity Analysis</h2>
+    <div class="list-container">
+      {% for item in report.opportunity_analysis %}
+      <div class="list-item">
+        <div class="badge-cell">
+          <span class="number-badge opportunity">{{ loop.index }}</span>
+        </div>
+        <div class="content-cell">
+          <div class="list-title">{{ item.opportunity }}</div>
+          <div class="list-desc"><strong style="color: #00C896;">Potential Impact:</strong> {{ item.potential_impact }}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- 7. RECOMMENDATIONS -->
+    <h2>Consultant Recommendations</h2>
+    <div class="rec-grid">
+      <!-- Row 1 -->
+      <div class="rec-row">
+        <!-- Card 1 -->
+        {% if report.recommendations|length > 0 %}
+        {% set rec = report.recommendations[0] %}
+        <div class="rec-cell">
+          <div class="rec-header">
+            <span class="priority-badge priority-{{ rec.priority|lower }}">{{ rec.priority }}</span>
+            <div class="rec-title">{{ rec.title }}</div>
+          </div>
+          <div class="rec-desc">{{ rec.description }}</div>
+        </div>
+        {% endif %}
+
+        <div class="rec-spacer"></div>
+
+        <!-- Card 2 -->
+        {% if report.recommendations|length > 1 %}
+        {% set rec = report.recommendations[1] %}
+        <div class="rec-cell">
+          <div class="rec-header">
+            <span class="priority-badge priority-{{ rec.priority|lower }}">{{ rec.priority }}</span>
+            <div class="rec-title">{{ rec.title }}</div>
+          </div>
+          <div class="rec-desc">{{ rec.description }}</div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Row Spacer -->
+      <div style="height: 12px; display: table-row;"></div>
+
+      <!-- Row 2 -->
+      <div class="rec-row">
+        <!-- Card 3 -->
+        {% if report.recommendations|length > 2 %}
+        {% set rec = report.recommendations[2] %}
+        <div class="rec-cell">
+          <div class="rec-header">
+            <span class="priority-badge priority-{{ rec.priority|lower }}">{{ rec.priority }}</span>
+            <div class="rec-title">{{ rec.title }}</div>
+          </div>
+          <div class="rec-desc">{{ rec.description }}</div>
+        </div>
+        {% endif %}
+
+        <div class="rec-spacer"></div>
+
+        <!-- Card 4 -->
+        {% if report.recommendations|length > 3 %}
+        {% set rec = report.recommendations[3] %}
+        <div class="rec-cell">
+          <div class="rec-header">
+            <span class="priority-badge priority-{{ rec.priority|lower }}">{{ rec.priority }}</span>
+            <div class="rec-title">{{ rec.title }}</div>
+          </div>
+          <div class="rec-desc">{{ rec.description }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- 8. NEXT STEPS -->
+    <h2>Strategic Process Roadmap</h2>
+    <div class="timeline-container">
+      <div class="timeline-table">
+        {% for item in report.next_steps %}
+        <div class="timeline-row">
+          <div class="timeline-node-cell">
+            <span class="timeline-dot"></span>
+          </div>
+          <div class="timeline-content-cell">
+            <span class="timeline-badge">{{ item.timeline }}</span>
+            <div class="timeline-text">{{ item.step }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- 9. KEY METRICS -->
+    <h2>Operational Performance Indicators</h2>
+    <div class="metrics-grid">
+      {% for item in report.key_metrics %}
+      {% if not loop.first %}
+      <div class="snapshot-spacer"></div>
+      {% endif %}
+      <div class="metric-card">
+        <div class="metric-value">{{ item.metric }}</div>
+        <div class="metric-desc"><strong style="color: #6C63FF;">Why It Matters:</strong> {{ item.why_it_matters }}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- 10. FOOTER -->
+    <div class="report-footer">
+      <div class="footer-table">
+        <div class="footer-row">
+          <div class="footer-cell">
+            <div class="footer-brand">Generated by SimplifIQ Lead Automation</div>
+            <div>Company Website: {{ lead.company_website }}</div>
+          </div>
+          <div class="footer-cell footer-cell-right">
+            <div>This audit report was automatically compiled using public business intelligence.</div>
+            <div style="font-weight: 600; margin-top: 2px;">CONFIDENTIAL & PROPRIETARY</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+
+</html>

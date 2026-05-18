@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Submit your business details to receive a free AI-powered lead intelligence report from SimplifIQ Assessment." />
+  <title>SimplifIQ Assessment — Get Your Free Intelligence Report</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <div class="page-wrapper">
+
+    <!-- ── Hero ───────────────────────────────────────────────────────── -->
+    <section class="hero">
+      <div class="hero-badge">Report</div>
+      <h1>Get Your <span>Personalised</span><br />Audit Report</h1>
+      <p>
+        Tell us about your company and we'll generate a analysis report
+        — delivered straight to your inbox within minutes.
+      </p>
+    </section>
+
+    <!-- ── Lead Form Card ─────────────────────────────────────────────── -->
+    <main class="card" id="lead-form-card" aria-label="Lead intake form">
+
+      <div class="card-title">Your Information</div>
+
+      <form id="lead-form" novalidate>
+
+        <div class="form-grid">
+
+          <!-- Contact details -->
+          <div class="section-divider"><span>Contact</span></div>
+
+          <div class="form-group">
+            <label for="full_name">Full Name *</label>
+            <input type="text" id="full_name" name="full_name" placeholder="Jane Doe" required minlength="2"
+              autocomplete="name" />
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address *</label>
+            <input type="email" id="email" name="email" placeholder="jane@company.com" required autocomplete="email" />
+          </div>
+
+          <!-- Company details -->
+          <div class="section-divider"><span>Company</span></div>
+
+          <div class="form-group">
+            <label for="company_name">Company Name *</label>
+            <input type="text" id="company_name" name="company_name" placeholder="Acme Corp" required minlength="2"
+              autocomplete="organization" />
+          </div>
+
+          <div class="form-group">
+            <label for="company_website">Company Website *</label>
+            <input type="url" id="company_website" name="company_website" placeholder="https://acme.com" required
+              autocomplete="url" />
+          </div>
+
+          <div class="form-group">
+            <label for="industry">Industry *</label>
+            <div class="select-wrapper">
+              <select id="industry" name="industry" required>
+                <option value="" disabled selected>Select your industry</option>
+                <option value="SaaS">SaaS</option>
+                <option value="Finance">Finance</option>
+                <option value="Consulting">Consulting</option>
+                <option value="E-commerce">E-commerce</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Education">Education</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="company_size">Company Size</label>
+            <div class="select-wrapper">
+              <select id="company_size" name="company_size">
+                <option value="" selected>Select team size</option>
+                <option value="1-10">1–10 employees</option>
+                <option value="11-50">11–50 employees</option>
+                <option value="51-200">51–200 employees</option>
+                <option value="200+">200+ employees</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Role -->
+          <div class="section-divider"><span>Role</span></div>
+
+          <div class="form-group full">
+            <label for="role">Your Job Title *</label>
+            <input type="text" id="role" name="role" placeholder="Head of Growth, CTO, Founder…" required
+              autocomplete="organization-title" />
+          </div>
+
+          <!-- Message -->
+          <div class="section-divider"><span>Tell Us More</span></div>
+
+          <div class="form-group full">
+            <label for="message">What are you looking for? *</label>
+            <textarea id="message" name="message"
+              placeholder="Briefly describe your goals, challenges, or what you'd like help with…" required
+              minlength="5"></textarea>
+          </div>
+
+        </div><!-- /form-grid -->
+
+        <!-- Submit button -->
+        <button type="submit" class="submit-btn" id="submit-btn">
+          <span id="btn-label">Generate My Free Report →</span>
+          <span class="spinner" id="spinner" aria-live="polite">
+            <span class="spinner-ring"></span>
+            Generating your report…
+          </span>
+        </button>
+
+      </form>
+
+      <!-- Success message -->
+      <div class="feedback feedback-success" id="feedback-success" role="alert" aria-live="polite">
+        <span class="feedback-icon">🎉</span>
+        <div class="feedback-text">
+          <strong>Your personalized report is on its way!</strong>
+          Check your inbox — your AI intelligence report will arrive shortly.
+        </div>
+      </div>
+
+      <!-- Error message -->
+      <div class="feedback feedback-error" id="feedback-error" role="alert" aria-live="polite">
+        <span class="feedback-icon">⚠️</span>
+        <div class="feedback-text">
+          <strong>Submission failed.</strong>
+          <span id="error-detail">Please check your details and try again.</span>
+        </div>
+      </div>
+
+    </main><!-- /card -->
+
+  </div><!-- /page-wrapper -->
+
+  <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+  <footer>
+    © 2025 SimplifIQ Assessment · AI-Powered Lead Intelligence ·
+    <a href="mailto:support@simplifiq.com">Contact Us</a>
+  </footer>
+
+  <!-- ── JavaScript ─────────────────────────────────────────────────────── -->
+  <script>
+    const API_BASE = window.location.origin;
+
+    const form = document.getElementById('lead-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const btnLabel = document.getElementById('btn-label');
+    const spinner = document.getElementById('spinner');
+    const successBox = document.getElementById('feedback-success');
+    const errorBox = document.getElementById('feedback-error');
+    const errorDetail = document.getElementById('error-detail');
+
+    // ── Helpers ─────────────────────────────────────────────────────────
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      btnLabel.style.display = loading ? 'none' : 'inline';
+      spinner.classList.toggle('visible', loading);
+    }
+
+    function showSuccess() {
+      errorBox.classList.remove('visible');
+      successBox.classList.add('visible');
+      form.reset();
+    }
+
+    function showError(msg) {
+      successBox.classList.remove('visible');
+      errorDetail.textContent = msg || 'Please check your details and try again.';
+      errorBox.classList.add('visible');
+    }
+
+    function hideMessages() {
+      successBox.classList.remove('visible');
+      errorBox.classList.remove('visible');
+    }
+
+    function validateForm(data) {
+      if (!data.full_name || data.full_name.trim().length < 2)
+        return 'Full Name must be at least 2 characters.';
+      if (!data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
+        return 'Please enter a valid email address.';
+      if (!data.company_name || data.company_name.trim().length < 2)
+        return 'Company Name must be at least 2 characters.';
+      if (!data.company_website)
+        return 'Please enter a valid company website URL.';
+      try { new URL(data.company_website); } catch {
+        return 'Company website must be a valid URL (e.g. https://example.com).';
+      }
+      if (!data.industry)
+        return 'Please select your industry.';
+      if (!data.role || data.role.trim().length < 1)
+        return 'Please enter your job title.';
+      if (!data.message || data.message.trim().length < 5)
+        return 'Please describe what you are looking for (at least 5 characters).';
+      return null;
+    }
+
+    // ── Submit handler ───────────────────────────────────────────────────
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideMessages();
+
+      const fd = new FormData(form);
+      const data = {
+        full_name: fd.get('full_name')?.trim(),
+        email: fd.get('email')?.trim(),
+        company_name: fd.get('company_name')?.trim(),
+        company_website: fd.get('company_website')?.trim(),
+        industry: fd.get('industry'),
+        role: fd.get('role')?.trim(),
+        company_size: fd.get('company_size') || undefined,
+        message: fd.get('message')?.trim(),
+      };
+
+      // Client-side validation
+      const validationError = validateForm(data);
+      if (validationError) {
+        showError(validationError);
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const response = await fetch(`${API_BASE}/submit-lead`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+          showSuccess();
+        } else {
+          let message = 'Submission failed. Please try again.';
+          try {
+            const errData = await response.json();
+            if (errData.detail) {
+              // Handle Pydantic validation error arrays
+              if (Array.isArray(errData.detail)) {
+                message = errData.detail.map(d => d.msg).join(' · ');
+              } else {
+                message = String(errData.detail);
+              }
+            }
+          } catch { }
+          showError(message);
+        }
+      } catch (networkErr) {
+        console.error('Network error:', networkErr);
+        showError('Cannot reach the server. Please check your connection and try again.');
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // Clear messages when user starts typing again
+    form.addEventListener('input', () => hideMessages(), { passive: true });
+  </script>
+
+</body>
+
+</html>
